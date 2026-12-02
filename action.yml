@@ -33,9 +33,6 @@ inputs:
   sonar-run-on-java-version:
     description: Run sonar (only) on this java version
     required: true
-  sonar-token:
-    description: SONAR_TOKEN secret. This is not available for external PRs, so it may be empty and Sonar is skipped in this case.
-    required: false
   github-token:
     description: GITHUB_TOKEN secret
     required: true
@@ -63,15 +60,34 @@ runs:
         key: ${{ runner.os }}-sonar
         restore-keys: ${{ runner.os }}-sonar
 
+    - name: Determine Sonar eligibility
+      id: sonar-eligibility
+      shell: bash
+      env:
+        # Analyze only the configured OS and Java combination.
+        # Fork PRs cannot obtain the GitHub OIDC token required for SonarCloud.
+        RUN_SONAR: >-
+          ${{ inputs.os == inputs.sonar-run-on-os &&
+              inputs.java-version == inputs.sonar-run-on-java-version &&
+              (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+      run: echo "enabled=$RUN_SONAR" >> "$GITHUB_OUTPUT"
+
+    - name: Authenticate with SonarCloud
+      id: sonar-auth
+      uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1
+      with:
+        export-env: false
+      if: ${{ steps.sonar-eligibility.outputs.enabled == 'true' }}
+
     - name: Build and verify (with Sonar)
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}  # Needed to get PR information, if any
-        SONAR_TOKEN: ${{ inputs.sonar-token }}
+        SONAR_TOKEN: ${{ steps.sonar-auth.outputs.sonar-token }}
       run: ${{ inputs.maven-executable }} ${{ inputs.maven-verify-args }} ${{ inputs.maven-additional-args }} ${{ inputs.maven-sonar-args }}
       shell: bash
-      if: ${{ inputs.os == inputs.sonar-run-on-os && inputs.java-version == inputs.sonar-run-on-java-version && inputs.sonar-token != '' }}
+      if: ${{ steps.sonar-auth.outcome == 'success' }}
 
     - name: Build and verify (without Sonar)
       run: ${{ inputs.maven-executable }} ${{ inputs.maven-verify-args }} ${{ inputs.maven-additional-args }}
       shell: bash
-      if: ${{ inputs.os != inputs.sonar-run-on-os || inputs.java-version != inputs.sonar-run-on-java-version || inputs.sonar-token == '' }}
+      if: ${{ steps.sonar-eligibility.outputs.enabled == 'false' }}

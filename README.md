@@ -21,23 +21,29 @@ jobs:
   build:
 
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      id-token: write
     strategy:
       matrix:
-        java: [8, 11, 17]
+        java: [21, 25]
         os: [ubuntu-latest]
         distribution: [temurin]
 
     steps:
       - name: Maven Build with SonarCloud
-        uses: wcm-io-devops/github-action-maven-build-sonar@v1
+        uses: wcm-io-devops/github-action-maven-build-sonar@v2
         with:
           os: ${{ matrix.os }}
           java-version: ${{ matrix.java }}
           maven-executable: ./mvnw
           sonar-run-on-os: ubuntu-latest
           sonar-run-on-java-version: 21
-          sonar-token: ${{ secrets.SONAR_TOKEN }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
 For all parameters, see [action.yml](action.yml).
+
+This action uses [secretless SonarCloud authentication](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/ci-based-analysis/github-actions-for-sonarcloud/secretless-github). Enable it for the SonarCloud organization and bind the project to its GitHub repository. Grant the job `contents: read` and `id-token: write`, and retain any other required permissions. Sonar analysis is skipped for pull requests from forks, which cannot use secretless authentication.
+
+The ephemeral token expires after 30 minutes and is obtained before the combined Maven build and analysis.
