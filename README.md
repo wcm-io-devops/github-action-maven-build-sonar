@@ -46,6 +46,8 @@ For all parameters, see [action.yml](action.yml).
 
 Maven dependencies are cached per OS, architecture, Java version, and hash of POMs, Maven extensions, and `.maven-settings.xml`. If that hash changes, an earlier cache for the same OS, architecture, and Java version can be restored. Maven Wrapper distributions are cached separately when wrapper properties are present. GitHub Actions cache scope restrictions apply.
 
+The default Maven arguments include `--ignore-transitive-repositories`, which ignores remote repositories introduced by transitive dependencies. This requires Maven 3.9.7 or later. If you override `maven-verify-args`, include the option there to retain this behavior.
+
 This action uses [secretless SonarCloud authentication](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/ci-based-analysis/github-actions-for-sonarcloud/secretless-github). Enable it for the SonarCloud organization and bind the project to its GitHub repository. Grant the job `contents: read` and `id-token: write`, and retain any other required permissions. Sonar analysis is skipped for pull requests from forks, which cannot use secretless authentication.
 
 The ephemeral token expires after 30 minutes and is obtained before the combined Maven build and analysis.

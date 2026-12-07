@@ -19,7 +19,7 @@ inputs:
   maven-verify-args:
     description: Maven goals and command line parameter to verify the build
     required: false
-    default: -s ./.maven-settings.xml -Pcontinuous-integration -B -U clean verify
+    default: -s ./.maven-settings.xml --ignore-transitive-repositories -Pcontinuous-integration -B -U clean verify
   maven-sonar-args:
     description: Maven goals and command line parameters to execute sonar analysis
     required: false
