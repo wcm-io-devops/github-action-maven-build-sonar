@@ -51,7 +51,21 @@ runs:
       with:
         distribution: ${{ inputs.java-distribution }}
         java-version: ${{ inputs.java-version }}
-        cache: maven
+
+    - name: Cache Maven dependencies
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: ~/.m2/repository
+        key: maven-${{ runner.os }}-${{ runner.arch }}-${{ inputs.java-version }}-${{ hashFiles('**/pom.xml', '**/.mvn/extensions.xml', '.maven-settings.xml') }}
+        restore-keys: |
+          maven-${{ runner.os }}-${{ runner.arch }}-${{ inputs.java-version }}-
+
+    - name: Cache Maven Wrapper
+      if: ${{ hashFiles('**/.mvn/wrapper/maven-wrapper.properties') != '' }}
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: ~/.m2/wrapper/dists
+        key: maven-wrapper-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/.mvn/wrapper/maven-wrapper.properties') }}
 
     - name: Cache SonarCloud packages
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
