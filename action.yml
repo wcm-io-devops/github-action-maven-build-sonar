@@ -93,15 +93,28 @@ runs:
         export-env: false
       if: ${{ steps.sonar-eligibility.outputs.enabled == 'true' }}
 
+    # Inputs are passed via environment variables to avoid template injection.
+    # xargs splits the arguments respecting quotes, without evaluating them as shell code.
     - name: Build and verify (with Sonar)
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}  # Needed to get PR information, if any
         SONAR_TOKEN: ${{ steps.sonar-auth.outputs.sonar-token }}
-      run: ${{ inputs.maven-executable }} ${{ inputs.maven-verify-args }} ${{ inputs.maven-additional-args }} ${{ inputs.maven-sonar-args }}
+        MAVEN_EXECUTABLE: ${{ inputs.maven-executable }}
+        BUILD_ARGS: ${{ inputs.maven-verify-args }} ${{ inputs.maven-additional-args }} ${{ inputs.maven-sonar-args }}
+      run: |
+        args=()
+        while IFS= read -r arg; do args+=("$arg"); done < <(xargs -r printf '%s\n' <<< "$BUILD_ARGS")
+        "$MAVEN_EXECUTABLE" "${args[@]}"
       shell: bash
       if: ${{ steps.sonar-auth.outcome == 'success' }}
 
     - name: Build and verify (without Sonar)
-      run: ${{ inputs.maven-executable }} ${{ inputs.maven-verify-args }} ${{ inputs.maven-additional-args }}
+      env:
+        MAVEN_EXECUTABLE: ${{ inputs.maven-executable }}
+        BUILD_ARGS: ${{ inputs.maven-verify-args }} ${{ inputs.maven-additional-args }}
+      run: |
+        args=()
+        while IFS= read -r arg; do args+=("$arg"); done < <(xargs -r printf '%s\n' <<< "$BUILD_ARGS")
+        "$MAVEN_EXECUTABLE" "${args[@]}"
       shell: bash
       if: ${{ steps.sonar-eligibility.outputs.enabled == 'false' }}
