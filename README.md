@@ -66,7 +66,16 @@ with:
     -Dfoo=bar
 ```
 
-The default `maven-args` include `--ignore-transitive-repositories`, which ignores remote repositories introduced by transitive dependencies. This requires Maven 3.9.7 or later. If you override `maven-args`, include the option there to retain this behavior.
+### Parameters passed via `MAVEN_ARGS`
+
+The parameters in `maven-env-args` control dependency resolution. They are not passed on the command line, but appended to the `MAVEN_ARGS` environment variable (which already contains `-ntp` from `actions/setup-java`). This way, they also apply to nested Maven invocations, e.g. integration tests with maven-invoker or archetype tests. The defaults are:
+
+- `--ignore-transitive-repositories`: ignores remote repositories introduced by transitive dependencies. Requires Maven 3.9.7 or later.
+- `-Daether.transport.http.retryHandler.serviceUnavailable=502,503,504`: fails fast on HTTP 429 (Too Many Requests) instead of retrying, as retries only prolong rate limiting by Maven Central. Retries on HTTP 502, 503, 504 and I/O errors are kept.
+
+Setting `maven-env-args` replaces these defaults. Values must not contain spaces, as Maven splits `MAVEN_ARGS` at whitespace.
+
+When a workflow run is re-run, `--update-artifacts` is added as well. It forces Maven to re-check artifacts that were cached as missing, e.g. an artifact that was released shortly before and was not yet available on Maven Central in the first attempt. This requires Maven 3.10 or later.
 
 ### Deprecated inputs
 

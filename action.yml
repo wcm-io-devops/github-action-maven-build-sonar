@@ -27,7 +27,6 @@ inputs:
     required: false
     default: |
       -s ./.maven-settings.xml
-      --ignore-transitive-repositories
       -Pcontinuous-integration
       -B
   maven-sonar-goals:
@@ -50,6 +49,15 @@ inputs:
       DEPRECATED: use maven-sonar-goals and maven-sonar-properties instead.
       If set, it replaces both maven-sonar-goals and maven-sonar-properties (legacy behavior).
     required: false
+  maven-env-args:
+    description: >-
+      Maven command line parameters for dependency resolution, one per line. They are not passed on the
+      command line, but appended to the MAVEN_ARGS environment variable, so they also apply to nested Maven
+      invocations (e.g. integration tests with maven-invoker or archetype tests). Values must not contain spaces.
+    required: false
+    default: |
+      --ignore-transitive-repositories
+      -Daether.transport.http.retryHandler.serviceUnavailable=502,503,504
   maven-additional-args:
     description: >-
       Additional maven command line parameters, added to the defaults of maven-args instead of replacing them.
@@ -122,6 +130,23 @@ runs:
         export-env: false
       if: ${{ steps.sonar-eligibility.outputs.enabled == 'true' }}
 
+    # Parameters for dependency resolution are passed via MAVEN_ARGS, appended to an existing value
+    # (e.g. -ntp from setup-java), so they also apply to nested Maven invocations.
+    # On re-runs of a workflow, --update-artifacts forces re-checking artifacts that were cached as missing.
+    - name: Configure Maven arguments
+      id: maven-env
+      env:
+        MAVEN_ENV_ARGS: ${{ inputs.maven-env-args }}
+      run: |
+        args="${MAVEN_ARGS:-} $(xargs -r <<< "$MAVEN_ENV_ARGS" | tr '\n' ' ')"
+        if [[ "${GITHUB_RUN_ATTEMPT:-1}" -gt 1 ]]; then
+          args="$args --update-artifacts"
+        fi
+        args="$(xargs <<< "$args")"
+        echo "MAVEN_ARGS: $args"
+        echo "maven-args=$args" >> "$GITHUB_OUTPUT"
+      shell: bash
+
     # Inputs are passed via environment variables to avoid template injection.
     # xargs splits the arguments respecting quotes, without evaluating them as shell code.
     - name: Build and verify (with Sonar)
@@ -129,6 +154,7 @@ runs:
         GITHUB_TOKEN: ${{ inputs.github-token }}  # Needed to get PR information, if any
         SONAR_TOKEN: ${{ steps.sonar-auth.outputs.sonar-token }}
         MAVEN_EXECUTABLE: ${{ inputs.maven-executable }}
+        MAVEN_ARGS: ${{ steps.maven-env.outputs.maven-args }}
         MAVEN_GOALS: ${{ inputs.maven-goals }}
         MAVEN_ARGS_INPUT: ${{ inputs.maven-args }}
         MAVEN_SONAR_GOALS: ${{ inputs.maven-sonar-goals }}
@@ -158,6 +184,7 @@ runs:
     - name: Build and verify (without Sonar)
       env:
         MAVEN_EXECUTABLE: ${{ inputs.maven-executable }}
+        MAVEN_ARGS: ${{ steps.maven-env.outputs.maven-args }}
         MAVEN_GOALS: ${{ inputs.maven-goals }}
         MAVEN_ARGS_INPUT: ${{ inputs.maven-args }}
         MAVEN_VERIFY_ARGS: ${{ inputs.maven-verify-args }}
