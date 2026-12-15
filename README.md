@@ -51,3 +51,7 @@ The default Maven arguments include `--ignore-transitive-repositories`, which ig
 This action uses [secretless SonarCloud authentication](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/ci-based-analysis/github-actions-for-sonarcloud/secretless-github). Enable it for the SonarCloud organization and bind the project to its GitHub repository. Grant the job `contents: read` and `id-token: write`, and retain any other required permissions. Sonar analysis is skipped for pull requests from forks, which cannot use secretless authentication.
 
 The ephemeral token expires after 30 minutes and is obtained before the combined Maven build and analysis.
+
+## Releasing
+
+Push a stable `vX.Y.Z` tag to release. The floating `vX` and `vX.Y` tags are updated automatically by [github-action-update-version-tags](https://github.com/wcm-io-devops/github-action-update-version-tags).

@@ -1,0 +1,18 @@
+name: Update Version Tags
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+concurrency:
+  group: update-version-tags
+  queue: max
+
+jobs:
+  update-version-tags:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: wcm-io-devops/github-action-update-version-tags@564307fa6466f27b883b294520b36d77ded29927 # v1
