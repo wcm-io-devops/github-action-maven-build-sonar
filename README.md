@@ -44,7 +44,7 @@ jobs:
 
 For all parameters, see [action.yml](action.yml).
 
-Maven dependencies are cached per OS, architecture, Java version, and hash of POMs, Maven extensions, and `.maven-settings.xml`. If that hash changes, an earlier cache for the same OS, architecture, and Java version can be restored. Maven Wrapper distributions are cached separately when wrapper properties are present. GitHub Actions cache scope restrictions apply.
+Maven dependencies are cached per OS, architecture, Java version, purpose (`sonar`), and hash of POMs, Maven extensions, and `.maven-settings.xml`. The purpose keeps this cache separate from the caches of the other wcm.io Maven actions (e.g. build and deploy with site), as they use different Maven plugins and only one of them could save a shared cache. If the hash changes, an earlier cache with the same purpose is restored, falling back to any cache for the same OS, architecture, and Java version. Maven Wrapper distributions are cached separately when wrapper properties are present. GitHub Actions cache scope restrictions apply.
 
 ## Maven goals and arguments
 
