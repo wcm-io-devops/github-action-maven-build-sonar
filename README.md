@@ -46,7 +46,34 @@ For all parameters, see [action.yml](action.yml).
 
 Maven dependencies are cached per OS, architecture, Java version, and hash of POMs, Maven extensions, and `.maven-settings.xml`. If that hash changes, an earlier cache for the same OS, architecture, and Java version can be restored. Maven Wrapper distributions are cached separately when wrapper properties are present. GitHub Actions cache scope restrictions apply.
 
-The default Maven arguments include `--ignore-transitive-repositories`, which ignores remote repositories introduced by transitive dependencies. This requires Maven 3.9.7 or later. If you override `maven-verify-args`, include the option there to retain this behavior.
+## Maven goals and arguments
+
+The Maven call is composed of these inputs, in this order:
+
+| Input | Purpose |
+|-------|---------|
+| `maven-args` | Maven command line parameters, one per line |
+| `maven-additional-args` | Additional parameters, added to the defaults of `maven-args` |
+| `maven-goals` | Maven goals to execute |
+| `maven-sonar-goals` | Goals for the Sonar analysis (only if Sonar runs) |
+| `maven-sonar-properties` | Parameters for the Sonar analysis (only if Sonar runs) |
+
+Setting `maven-args` replaces the whole default list (see [action.yml](action.yml) for the defaults). To only add parameters and keep the defaults, use `maven-additional-args`:
+
+```yaml
+with:
+  maven-additional-args: |
+    -Dfoo=bar
+```
+
+The default `maven-args` include `--ignore-transitive-repositories`, which ignores remote repositories introduced by transitive dependencies. This requires Maven 3.9.7 or later. If you override `maven-args`, include the option there to retain this behavior.
+
+### Deprecated inputs
+
+- `maven-verify-args` (goals and parameters in one string): if set, it replaces `maven-args` and `maven-goals`, and `maven-additional-args` is appended after it. Move the goals to `maven-goals` and the parameters to `maven-args`.
+- `maven-sonar-args` (Sonar goal and properties in one string): if set, it replaces `maven-sonar-goals` and `maven-sonar-properties`. Move the goal to `maven-sonar-goals` and the `-D` parameters to `maven-sonar-properties`, one per line.
+
+Both are handled independently, and a warning is logged when either is used.
 
 This action uses [secretless SonarCloud authentication](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/ci-based-analysis/github-actions-for-sonarcloud/secretless-github). Enable it for the SonarCloud organization and bind the project to its GitHub repository. Grant the job `contents: read` and `id-token: write`, and retain any other required permissions. Sonar analysis is skipped for pull requests from forks, which cannot use secretless authentication.
 
