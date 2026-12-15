@@ -1,0 +1,9 @@
+# zizmor configuration: https://docs.zizmor.sh/configuration/
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        # GitHub actions published by wcm.io are referenced by their version tag (e.g. v1)
+        "wcm-io-devops/*": ref-pin
+        # all other actions have to be pinned to a commit hash
+        "*": hash-pin
