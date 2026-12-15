@@ -15,4 +15,4 @@ jobs:
     permissions:
       contents: write
     steps:
-    - uses: wcm-io-devops/github-action-update-version-tags@564307fa6466f27b883b294520b36d77ded29927 # v1
+    - uses: wcm-io-devops/github-action-update-version-tags@v1
