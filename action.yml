@@ -93,8 +93,11 @@ runs:
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: ~/.m2/repository
-        key: maven-${{ runner.os }}-${{ runner.arch }}-${{ inputs.java-version }}-${{ hashFiles('**/pom.xml', '**/.mvn/extensions.xml', '.maven-settings.xml') }}
+        key: maven-${{ runner.os }}-${{ runner.arch }}-${{ inputs.java-version }}-sonar-${{ hashFiles('**/pom.xml', '**/.mvn/extensions.xml', '.maven-settings.xml') }}
+        # The purpose segment (sonar) separates this cache from caches of other wcm.io Maven actions with
+        # different plugin sets, so each can save its own. Falls back to any cache for the same Java version.
         restore-keys: |
+          maven-${{ runner.os }}-${{ runner.arch }}-${{ inputs.java-version }}-sonar-
           maven-${{ runner.os }}-${{ runner.arch }}-${{ inputs.java-version }}-
 
     - name: Cache Maven Wrapper
