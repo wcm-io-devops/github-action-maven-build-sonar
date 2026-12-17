@@ -44,7 +44,11 @@ jobs:
 
 For all parameters, see [action.yml](action.yml).
 
-Maven dependencies are cached per OS, architecture, Java version, purpose (`sonar`), and hash of POMs, Maven extensions, and `.maven-settings.xml`. The purpose keeps this cache separate from the caches of the other wcm.io Maven actions (e.g. build and deploy with site), as they use different Maven plugins and only one of them could save a shared cache. If the hash changes, an earlier cache with the same purpose is restored, falling back to any cache for the same OS, architecture, and Java version. Maven Wrapper distributions are cached separately when wrapper properties are present. GitHub Actions cache scope restrictions apply.
+## Maven settings
+
+The central Maven settings for wcm.io builds are installed as `~/.m2/settings.xml` by [github-action-maven-settings](https://github.com/wcm-io-devops/github-action-maven-settings). They configure the repositories (e.g. mirrors of Maven Central) and the server credentials, and apply to nested Maven invocations as well. The `.maven-settings.xml` file in the project repository is only used for local builds, and not by this action. Passing `-s` in `maven-args` or `maven-additional-args` replaces the central settings.
+
+Maven dependencies are cached per OS, architecture, Java version, purpose (`sonar`), and hash of POMs and Maven extensions. The purpose keeps this cache separate from the caches of the other wcm.io Maven actions (e.g. build and deploy with site), as they use different Maven plugins and only one of them could save a shared cache. If the hash changes, an earlier cache with the same purpose is restored, falling back to any cache for the same OS, architecture, and Java version. Maven Wrapper distributions are cached separately when wrapper properties are present. GitHub Actions cache scope restrictions apply.
 
 ## Maven goals and arguments
 

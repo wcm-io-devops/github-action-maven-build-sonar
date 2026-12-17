@@ -26,7 +26,6 @@ inputs:
       use quotes for values containing spaces). Passed before the goals.
     required: false
     default: |
-      -s ./.maven-settings.xml
       -Pcontinuous-integration
       -B
   maven-sonar-goals:
@@ -88,12 +87,18 @@ runs:
       with:
         distribution: ${{ inputs.java-distribution }}
         java-version: ${{ inputs.java-version }}
+        overwrite-settings: false
+
+    # Central Maven settings, maintained in github-action-maven-settings and referenced by version tag,
+    # so changes (e.g. of repository mirrors) apply to all builds without a new release of this action.
+    - name: Install Maven settings
+      uses: wcm-io-devops/github-action-maven-settings@v1
 
     - name: Cache Maven dependencies
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: ~/.m2/repository
-        key: maven-${{ runner.os }}-${{ runner.arch }}-${{ inputs.java-version }}-sonar-${{ hashFiles('**/pom.xml', '**/.mvn/extensions.xml', '.maven-settings.xml') }}
+        key: maven-${{ runner.os }}-${{ runner.arch }}-${{ inputs.java-version }}-sonar-${{ hashFiles('**/pom.xml', '**/.mvn/extensions.xml') }}
         # The purpose segment (sonar) separates this cache from caches of other wcm.io Maven actions with
         # different plugin sets, so each can save its own. Falls back to any cache for the same Java version.
         restore-keys: |
