@@ -38,16 +38,6 @@ inputs:
     default: |
       -Dsonar.projectKey=${{github.repository_owner}}_${{github.event.repository.name}}
       -Dsonar.projectName=${{github.event.repository.name}}
-  maven-verify-args:
-    description: >-
-      DEPRECATED: use maven-goals and maven-args instead.
-      If set, it replaces both maven-goals and maven-args (legacy behavior).
-    required: false
-  maven-sonar-args:
-    description: >-
-      DEPRECATED: use maven-sonar-goals and maven-sonar-properties instead.
-      If set, it replaces both maven-sonar-goals and maven-sonar-properties (legacy behavior).
-    required: false
   maven-env-args:
     description: >-
       Maven command line parameters for dependency resolution, one per line. They are not passed on the
@@ -60,8 +50,7 @@ inputs:
   maven-additional-args:
     description: >-
       Additional maven command line parameters, added to the defaults of maven-args instead of replacing them.
-      Inserted between maven-args and maven-goals. When the deprecated maven-verify-args is used,
-      it is appended after it instead (legacy behavior).
+      Inserted between maven-args and maven-goals.
     required: false
   sonar-run-on-os:
     description: Run sonar (only) on this operation system
@@ -167,22 +156,9 @@ runs:
         MAVEN_ARGS_INPUT: ${{ inputs.maven-args }}
         MAVEN_SONAR_GOALS: ${{ inputs.maven-sonar-goals }}
         MAVEN_SONAR_PROPERTIES: ${{ inputs.maven-sonar-properties }}
-        MAVEN_VERIFY_ARGS: ${{ inputs.maven-verify-args }}
-        MAVEN_SONAR_ARGS: ${{ inputs.maven-sonar-args }}
         MAVEN_ADDITIONAL_ARGS: ${{ inputs.maven-additional-args }}
       run: |
-        if [[ -n "$MAVEN_VERIFY_ARGS" ]]; then
-          echo "::warning::Input 'maven-verify-args' is deprecated, use 'maven-goals' and 'maven-args' instead."
-          BUILD_ARGS="$MAVEN_VERIFY_ARGS $MAVEN_ADDITIONAL_ARGS"
-        else
-          BUILD_ARGS="$MAVEN_ARGS_INPUT"$'\n'"$MAVEN_ADDITIONAL_ARGS"$'\n'"$MAVEN_GOALS"
-        fi
-        if [[ -n "$MAVEN_SONAR_ARGS" ]]; then
-          echo "::warning::Input 'maven-sonar-args' is deprecated, use 'maven-sonar-goals' and 'maven-sonar-properties' instead."
-          BUILD_ARGS="$BUILD_ARGS $MAVEN_SONAR_ARGS"
-        else
-          BUILD_ARGS="$BUILD_ARGS"$'\n'"$MAVEN_SONAR_GOALS"$'\n'"$MAVEN_SONAR_PROPERTIES"
-        fi
+        BUILD_ARGS="$MAVEN_ARGS_INPUT"$'\n'"$MAVEN_ADDITIONAL_ARGS"$'\n'"$MAVEN_GOALS"$'\n'"$MAVEN_SONAR_GOALS"$'\n'"$MAVEN_SONAR_PROPERTIES"
         args=()
         while IFS= read -r arg; do args+=("$arg"); done < <(xargs -r printf '%s\n' <<< "$BUILD_ARGS")
         "$MAVEN_EXECUTABLE" "${args[@]}"
@@ -195,15 +171,9 @@ runs:
         MAVEN_ARGS: ${{ steps.maven-env.outputs.maven-args }}
         MAVEN_GOALS: ${{ inputs.maven-goals }}
         MAVEN_ARGS_INPUT: ${{ inputs.maven-args }}
-        MAVEN_VERIFY_ARGS: ${{ inputs.maven-verify-args }}
         MAVEN_ADDITIONAL_ARGS: ${{ inputs.maven-additional-args }}
       run: |
-        if [[ -n "$MAVEN_VERIFY_ARGS" ]]; then
-          echo "::warning::Input 'maven-verify-args' is deprecated, use 'maven-goals' and 'maven-args' instead."
-          BUILD_ARGS="$MAVEN_VERIFY_ARGS $MAVEN_ADDITIONAL_ARGS"
-        else
-          BUILD_ARGS="$MAVEN_ARGS_INPUT"$'\n'"$MAVEN_ADDITIONAL_ARGS"$'\n'"$MAVEN_GOALS"
-        fi
+        BUILD_ARGS="$MAVEN_ARGS_INPUT"$'\n'"$MAVEN_ADDITIONAL_ARGS"$'\n'"$MAVEN_GOALS"
         args=()
         while IFS= read -r arg; do args+=("$arg"); done < <(xargs -r printf '%s\n' <<< "$BUILD_ARGS")
         "$MAVEN_EXECUTABLE" "${args[@]}"

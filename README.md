@@ -32,7 +32,7 @@ jobs:
 
     steps:
       - name: Maven Build with SonarCloud
-        uses: wcm-io-devops/github-action-maven-build-sonar@v2
+        uses: wcm-io-devops/github-action-maven-build-sonar@v3
         with:
           os: ${{ matrix.os }}
           java-version: ${{ matrix.java }}
@@ -81,16 +81,18 @@ Setting `maven-env-args` replaces these defaults. Values must not contain spaces
 
 When a workflow run is re-run, `--update-artifacts` is added as well. It forces Maven to re-check artifacts that were cached as missing, e.g. an artifact that was released shortly before and was not yet available on Maven Central in the first attempt. This requires Maven 3.10 or later.
 
-### Deprecated inputs
-
-- `maven-verify-args` (goals and parameters in one string): if set, it replaces `maven-args` and `maven-goals`, and `maven-additional-args` is appended after it. Move the goals to `maven-goals` and the parameters to `maven-args`.
-- `maven-sonar-args` (Sonar goal and properties in one string): if set, it replaces `maven-sonar-goals` and `maven-sonar-properties`. Move the goal to `maven-sonar-goals` and the `-D` parameters to `maven-sonar-properties`, one per line.
-
-Both are handled independently, and a warning is logged when either is used.
+## SonarCloud authentication
 
 This action uses [secretless SonarCloud authentication](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/ci-based-analysis/github-actions-for-sonarcloud/secretless-github). Enable it for the SonarCloud organization and bind the project to its GitHub repository. Grant the job `contents: read` and `id-token: write`, and retain any other required permissions. Sonar analysis is skipped for pull requests from forks, which cannot use secretless authentication.
 
 The ephemeral token expires after 30 minutes and is obtained before the combined Maven build and analysis.
+
+## Migration from v2 to v3
+
+- The Maven settings are no longer read from `.maven-settings.xml` in the project repository, the central Maven settings are used instead (see [Maven settings](#maven-settings)). If the build needs the NodeJS proxy repository, set the environment variable `WCMIO_NODEJS_PROXY: true` in the workflow job.
+- The deprecated inputs with goals and parameters in one string are removed:
+  - `maven-verify-args`: move the goals to `maven-goals` and the parameters to `maven-args`, one per line.
+  - `maven-sonar-args`: move the Sonar goal to `maven-sonar-goals` and the `-D` parameters to `maven-sonar-properties`, one per line.
 
 ## Releasing
 
