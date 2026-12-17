@@ -44,6 +44,25 @@ jobs:
 
 For all parameters, see [action.yml](action.yml).
 
+## Checkout
+
+By default, the action checks out the repository with `actions/checkout`. If the build needs preparation steps before Maven runs, e.g. installing NodeJS dependencies, set `checkout: false` and check out the repository in the workflow before calling the action. A checkout within the action would remove files created by the earlier steps.
+
+```yaml
+steps:
+  - name: Checkout code
+    uses: actions/checkout@v7
+    with:
+      fetch-depth: 0  # full history for the Sonar analysis
+  - name: Install NodeJS dependencies
+    run: npm ci
+  - name: Maven Build
+    uses: wcm-io-devops/github-action-maven-build-sonar@v3
+    with:
+      checkout: false
+      ...
+```
+
 ## Maven settings
 
 The central Maven settings for wcm.io builds are installed as `~/.m2/settings.xml` by [github-action-maven-settings](https://github.com/wcm-io-devops/github-action-maven-settings). They configure the repositories (e.g. mirrors of Maven Central) and the server credentials, and apply to nested Maven invocations as well. The `.maven-settings.xml` file in the project repository is only used for local builds, and not by this action. Passing `-s` in `maven-args` or `maven-additional-args` replaces the central settings.

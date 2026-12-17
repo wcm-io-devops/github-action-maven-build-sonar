@@ -72,12 +72,20 @@ inputs:
   github-token:
     description: GITHUB_TOKEN secret
     required: true
+  checkout:
+    description: >-
+      Check out the repository with actions/checkout. Set to false if the workflow checks out the repository
+      itself before calling this action, e.g. to prepare the build with other tools.
+      The workflow should check out with fetch-depth: 0 then (full history for the Sonar analysis).
+    required: false
+    default: 'true'
 
 runs:
   using: composite
 
   steps:
     - name: Checkout code
+      if: ${{ inputs.checkout == 'true' }}
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       with:
         fetch-depth: 0  # Shallow clones should be disabled for a better relevancy of analysis
