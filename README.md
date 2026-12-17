@@ -79,6 +79,14 @@ The parameters in `maven-env-args` control dependency resolution. They are not p
 
 Setting `maven-env-args` replaces these defaults. Values must not contain spaces, as Maven splits `MAVEN_ARGS` at whitespace.
 
+To only add parameters and keep the defaults, use `maven-additional-env-args`. They are appended to `MAVEN_ARGS` after `maven-env-args`, and apply to nested Maven invocations as well:
+
+```yaml
+with:
+  maven-additional-env-args: |
+    -Dfoo=bar
+```
+
 When a workflow run is re-run, `--update-artifacts` is added as well. It forces Maven to re-check artifacts that were cached as missing, e.g. an artifact that was released shortly before and was not yet available on Maven Central in the first attempt. This requires Maven 3.10 or later.
 
 ### Deprecated inputs
