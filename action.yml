@@ -47,6 +47,12 @@ inputs:
     default: |
       --ignore-transitive-repositories
       -Daether.transport.http.retryHandler.serviceUnavailable=502,503,504
+  maven-additional-env-args:
+    description: >-
+      Additional Maven command line parameters for dependency resolution, one per line, added to the defaults of
+      maven-env-args instead of replacing them. Appended to the MAVEN_ARGS environment variable as well, so they
+      also apply to nested Maven invocations. Values must not contain spaces.
+    required: false
   maven-additional-args:
     description: >-
       Additional maven command line parameters, added to the defaults of maven-args instead of replacing them.
@@ -142,8 +148,9 @@ runs:
       id: maven-env
       env:
         MAVEN_ENV_ARGS: ${{ inputs.maven-env-args }}
+        MAVEN_ADDITIONAL_ENV_ARGS: ${{ inputs.maven-additional-env-args }}
       run: |
-        args="${MAVEN_ARGS:-} $(xargs -r <<< "$MAVEN_ENV_ARGS" | tr '\n' ' ')"
+        args="${MAVEN_ARGS:-} $(xargs -r <<< "$MAVEN_ENV_ARGS" | tr '\n' ' ') $(xargs -r <<< "$MAVEN_ADDITIONAL_ENV_ARGS" | tr '\n' ' ')"
         if [[ "${GITHUB_RUN_ATTEMPT:-1}" -gt 1 ]]; then
           args="$args --update-artifacts"
         fi
